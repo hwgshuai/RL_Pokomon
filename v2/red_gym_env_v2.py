@@ -27,7 +27,7 @@ class RedGymEnv(Env):
         self.headless = config["headless"]
         self.init_state = config["init_state"]
         self.act_freq = config["action_freq"]
-        self.max_steps = config["max_steps"]
+        self.max_steps = 100
         self.save_video = config["save_video"]
         self.fast_video = config["fast_video"]
         self.frame_stacks = 3

@@ -71,4 +71,3 @@ class TensorboardCallback(BaseCallback):
     def _on_training_end(self):
         if self.writer:
             self.writer.close()
-

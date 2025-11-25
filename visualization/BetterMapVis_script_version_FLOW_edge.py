@@ -295,9 +295,16 @@ if __name__ == '__main__':
     procs = 8
     with Pool(procs) as p:
         run_steps = 16385
-        base_data = rearrange(base_coords, '(v s) r c -> s (v r) c', v=base_coords.shape[0]//run_steps)
+        # 防御性处理：当时间步数少于 run_steps 时，避免除零错误
+        total_steps = int(base_coords.shape[0])
+        if total_steps == 0:
+            raise ValueError("base_coords 没有时间步数据 (shape[0]==0)")
+        v_factor = max(1, total_steps // run_steps)
+        if v_factor == 1 and total_steps < run_steps:
+            print(f"注意：每个 run 的时间步 ({total_steps}) 小于 run_steps ({run_steps})，将使用 v=1 来处理整段数据。")
+        base_data = rearrange(base_coords, '(v s) r c -> s (v r) c', v=v_factor)
         #base_data = base_data[:, ::110, :] # (16385, 26840, 3)
-        print(f'base_data shape: {base_data.shape}')
+        print(f'base_data shape: {base_data.shape} (v={v_factor}, total_steps={total_steps})')
         runs = base_data.shape[0] #base_data.shape[1]
         chunk_size = runs // procs
         batches_all_flows = p.map(
